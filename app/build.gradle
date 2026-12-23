@@ -9,7 +9,7 @@ namespace 'io.github.zensu357.camswap'
 compileSdk 35
 
 defaultConfig {
-        buildConfigField "String", "BUILD_TIME", "\"${System.currentTimeMillis()}\""
+        buildConfigField "String", "BUILD_TIME", "\"release\""
     applicationId 'io.github.zensu357.camswap'
     minSdk 26
     targetSdk 35
