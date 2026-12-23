@@ -215,13 +215,13 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 QuickSwitchRow("启用通知栏控制", state.notificationControlEnabled) {
-                    EngineModeManager.updateToggle(EngineModeManager.toggleKeys().notifCtrl, it)
+                    EngineModeManager.updateToggle(EngineModeManager.KEY_NOTIF_CTRL, it)
                 }
                 QuickSwitchRow("替换视频时播放原声音频", state.playOriginalAudio) {
-                    EngineModeManager.updateToggle(EngineModeManager.toggleKeys().playAudio, it)
+                    EngineModeManager.updateToggle(EngineModeManager.KEY_PLAY_AUDIO, it)
                 }
                 QuickSwitchRow("启用拍照内容替换", state.photoReplaceEnabled) {
-                    EngineModeManager.updateToggle(EngineModeManager.toggleKeys().photoReplace, it)
+                    EngineModeManager.updateToggle(EngineModeManager.KEY_PHOTO_REPLACE, it)
                 }
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
                 Row(
