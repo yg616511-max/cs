@@ -99,7 +99,7 @@ jobs:
         if: inputs.build_type != 'debug' && github.event_name != 'pull_request'
         run: |
           GRADLEW="$(find . -maxdepth 3 -name 'gradlew' | head -n 1)"
-          "$GRADLEW" --no-daemon assembleRelease bundleRelease --stacktrace | tee /tmp/build_release.log
+          set +e; "$GRADLEW" --no-daemon assembleRelease bundleRelease --stacktrace --info 2>&1 | tee /tmp/build_release.log; RC=${PIPESTATUS[0]}; echo "=== KOTLIN / ERROR SUMMARY ==="; grep -nE "e: |FAILURE:|OutOfMemoryError|Metaspace|Exception|error:|cannot find symbol|Unresolved reference" /tmp/build_release.log | tail -n 50; exit $RC
 
       - name: Collect build artifacts & logs
         if: always()
