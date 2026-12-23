@@ -46,8 +46,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Verify Android SDK & accept licenses
+        run: |
+          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          ls -la "$ANDROID_SDK_ROOT"
+          if [ -x "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null || true
+          fi
 
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
@@ -55,18 +62,23 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Restore signing keystore (if configured)
-        if: secrets.KEYSTORE_BASE64 != ''
+        if: env.KEYSTORE_BASE64 != ''
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           GRADLE_ROOT="$(find . -maxdepth 2 -name 'gradlew' -printf '%h\n' | head -n 1)"
           GRADLE_ROOT="${GRADLE_ROOT:-.}"
           APP_DIR="$GRADLE_ROOT/app"
           mkdir -p "$APP_DIR"
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$APP_DIR/release.keystore"
-          cat <<'PROP' > "$GRADLE_ROOT/key.properties"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$APP_DIR/release.keystore"
+          cat <<PROP > "$GRADLE_ROOT/key.properties"
           storeFile=release.keystore
-          storePassword=${{ secrets.STORE_PASSWORD }}
-          keyAlias=${{ secrets.KEY_ALIAS }}
-          keyPassword=${{ secrets.KEY_PASSWORD }}
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
           PROP
 
       - name: Verify Gradle wrapper & environment
